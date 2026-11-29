@@ -701,6 +701,9 @@ namespace Infrastructure.Data.Migrations
                     b.Property<int>("RepairRequestId")
                         .HasColumnType("int");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("MechanicId");

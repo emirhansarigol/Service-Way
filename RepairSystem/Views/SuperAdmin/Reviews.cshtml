@@ -1,0 +1,125 @@
+@using Domain.Enums
+@model IEnumerable<Application.DTOs.ReviewModerationDto>
+
+@{
+    ViewData["Title"] = "Değerlendirme Moderasyonu";
+    var currentStatus = (ReviewStatus)(ViewBag.CurrentStatus ?? ReviewStatus.Pending);
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-shield-check text-primary me-2"></i>Değerlendirme Moderasyonu
+            </h2>
+            <p class="text-muted mb-0">Müşteri yorumlarını onaylayarak yayına alabilir veya veritabanında saklayarak gizleyebilirsiniz.</p>
+        </div>
+    </div>
+
+    <!-- Durum Sekmeleri -->
+    <ul class="nav nav-pills mb-4 gap-2">
+        <li class="nav-item">
+            <a asp-action="Reviews" asp-route-status="@ReviewStatus.Pending"
+               class="nav-link rounded-pill px-4 @(currentStatus == ReviewStatus.Pending ? "active" : "bg-light text-dark")">
+                <i class="bi bi-hourglass-split me-1"></i>Onay Bekleyen
+                <span class="badge bg-warning text-dark ms-1">@ViewBag.PendingCount</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a asp-action="Reviews" asp-route-status="@ReviewStatus.Approved"
+               class="nav-link rounded-pill px-4 @(currentStatus == ReviewStatus.Approved ? "active" : "bg-light text-dark")">
+                <i class="bi bi-check-circle me-1"></i>Yayında
+                <span class="badge bg-success ms-1">@ViewBag.ApprovedCount</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a asp-action="Reviews" asp-route-status="@ReviewStatus.Rejected"
+               class="nav-link rounded-pill px-4 @(currentStatus == ReviewStatus.Rejected ? "active" : "bg-light text-dark")">
+                <i class="bi bi-eye-slash me-1"></i>Gizlenenler
+                <span class="badge bg-secondary ms-1">@ViewBag.RejectedCount</span>
+            </a>
+        </li>
+    </ul>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <i class="bi bi-inbox display-4 text-muted opacity-50 mb-3"></i>
+            <h5 class="fw-bold">Bu kategoride değerlendirme yok</h5>
+            <p class="text-muted mb-0">Seçili duruma ait müşteri yorumu bulunmuyor.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-0">@item.MechanicName</h5>
+                                    @if (!string.IsNullOrEmpty(item.CompanyName))
+                                    {
+                                        <small class="text-muted">@item.CompanyName</small>
+                                    }
+                                </div>
+                                <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fs-6">
+                                    <i class="bi bi-star-fill me-1"></i>@item.Rating / 5
+                                </span>
+                            </div>
+
+                            <div class="mb-2 small text-muted">
+                                <span class="font-monospace fw-semibold text-dark">#@item.TrackingCode</span>
+                                — @item.IssueDescription
+                            </div>
+
+                            <div class="p-3 bg-light rounded-3 mb-4 flex-grow-1">
+                                "@item.Comment"
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>@item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                </small>
+
+                                <div class="d-flex gap-2">
+                                    @if (item.Status != ReviewStatus.Approved)
+                                    {
+                                        <form asp-action="ApproveReview" method="post" class="m-0">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="returnStatus" value="@currentStatus" />
+                                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-check-lg me-1"></i>Onayla
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (item.Status != ReviewStatus.Rejected)
+                                    {
+                                        <form asp-action="RejectReview" method="post" class="m-0">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="returnStatus" value="@currentStatus" />
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-eye-slash-fill me-1"></i>Gizle
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

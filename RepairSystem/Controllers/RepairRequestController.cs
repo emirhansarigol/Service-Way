@@ -82,11 +82,11 @@ private readonly IConfiguration _configuration;
 
         // 🚀 MÜTHİŞ FİLTRE GÜNCELLENDİ: Metin karşılaştırması yerine "CityId" int eşleşmesi yapıyoruz!
         var mechanics = await _userManager.Users
-            .Include(u => u.Specialties)
-            .Include(u => u.Reviews)
-            .Include(u => u.ServiceCity) // 🚀 EKLENDİ: Şehir adını HTML'de yazdırabilmek için
-            .Where(u => u.ServiceCityId == request.CityId && u.Specialties.Any(c => c.Id == request.CategoryId))
-            .ToListAsync();
+        .Include(u => u.Specialties)
+        .Include(u => u.Reviews.Where(r => r.Status == ReviewStatus.Approved))
+        .Include(u => u.ServiceCity)
+        .Where(u => u.ServiceCityId == request.CityId && u.Specialties.Any(c => c.Id == request.CategoryId))
+        .ToListAsync();
 
         ViewBag.TrackingCode = trackingCode;
         
@@ -154,48 +154,44 @@ private readonly IConfiguration _configuration;
     }
 
     [HttpPost]
-    public async Task<IActionResult> Review(string trackingCode, string mechanicId, int rating, string comment)
+[HttpPost]
+public async Task<IActionResult> Review(string trackingCode, string mechanicId, int rating, string comment)
+{
+    var request = await _unitOfWork.RepairRequests.GetByTrackingCodeAsync(trackingCode);
+    if (request == null || request.Status != RequestStatus.Completed)
+        return NotFound();
+
+    if (request.IsReviewed)
     {
-        var request = await _unitOfWork.RepairRequests.GetByTrackingCodeAsync(trackingCode);
-        if (request == null || request.Status != RequestStatus.Completed) 
-            return NotFound();
-
-        if (request.IsReviewed)
-        {
-            ViewBag.AlreadyReviewed = true;
-            return View();
-        }
-
-       var review = new Review
-        {
-            MechanicId = mechanicId,
-            Rating = rating,
-            Comment = comment,
-            CreatedAt = DateTime.UtcNow,
-            RepairRequestId = request.Id
-        };
-        await _unitOfWork.Reviews.AddAsync(review);
-
-        var mechanic = await _userManager.FindByIdAsync(mechanicId);
-        if (mechanic != null)
-        {
-            double currentTotalScore = (mechanic.AverageRating * mechanic.TotalReviews) + rating;
-            mechanic.TotalReviews += 1;
-            mechanic.AverageRating = Math.Round(currentTotalScore / mechanic.TotalReviews, 1);
-            
-            await _userManager.UpdateAsync(mechanic);
-            ViewBag.MechanicName = $"{mechanic.FirstName} {mechanic.LastName}";
-        }
-
-        request.IsReviewed = true;
-        _unitOfWork.RepairRequests.Update(request);
-        
-        await _unitOfWork.CompleteAsync();
-
-        ViewBag.Success = true;
-        return View(); 
+        ViewBag.AlreadyReviewed = true;
+        return View();
     }
 
+    var review = new Review
+    {
+        MechanicId = mechanicId,
+        Rating = rating,
+        Comment = comment,
+        CreatedAt = DateTime.UtcNow,
+        RepairRequestId = request.Id,
+        Status = ReviewStatus.Pending
+    };
+    await _unitOfWork.Reviews.AddAsync(review);
+
+    var mechanic = await _userManager.FindByIdAsync(mechanicId);
+    if (mechanic != null)
+    {
+        ViewBag.MechanicName = $"{mechanic.FirstName} {mechanic.LastName}";
+    }
+
+    request.IsReviewed = true;
+    _unitOfWork.RepairRequests.Update(request);
+
+    await _unitOfWork.CompleteAsync();
+
+    ViewBag.Success = true;
+    return View();
+}
     [HttpGet]
     public IActionResult CheckStatus()
     {

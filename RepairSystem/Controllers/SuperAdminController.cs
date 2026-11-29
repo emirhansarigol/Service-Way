@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Application.Interfaces; 
-
+using Domain.Enums;
 namespace RepairSystem.Controllers;
 
 [Authorize(Roles = "SuperAdmin")]
@@ -34,6 +34,8 @@ public class SuperAdminController : Controller
             .Include(u => u.ServiceCity) // 🚀 YENİ: Şehir adını listede göstermek için dahil ettik
             .Where(u => mechanicIds.Contains(u.Id))
             .ToListAsync();
+            
+        ViewBag.PendingReviewCount = await _context.Reviews.CountAsync(r => r.Status == ReviewStatus.Pending);
 
         return View(fullMechanics);
     }
@@ -293,4 +295,91 @@ public class SuperAdminController : Controller
         TempData["SuccessMessage"] = $"{mechanic.FirstName} {mechanic.LastName} adlı ustanın bilgileri güncellendi!";
         return RedirectToAction("Index");
     }
+    [HttpGet]
+public async Task<IActionResult> Reviews(ReviewStatus status = ReviewStatus.Pending)
+{
+    var reviews = await (
+        from r in _context.Reviews
+        join m in _context.Users on r.MechanicId equals m.Id
+        join req in _context.RepairRequests on r.RepairRequestId equals req.Id
+        where r.Status == status
+        orderby r.CreatedAt descending
+        select new ReviewModerationDto
+        {
+            Id = r.Id,
+            Rating = r.Rating,
+            Comment = r.Comment,
+            CreatedAt = r.CreatedAt,
+            Status = r.Status,
+            MechanicName = m.FirstName + " " + m.LastName,
+            CompanyName = m.CompanyName ?? "",
+            TrackingCode = req.TrackingCode,
+            IssueDescription = req.IssueDescription
+        }
+    ).ToListAsync();
+
+    ViewBag.CurrentStatus = status;
+    ViewBag.PendingCount = await _context.Reviews.CountAsync(r => r.Status == ReviewStatus.Pending);
+    ViewBag.ApprovedCount = await _context.Reviews.CountAsync(r => r.Status == ReviewStatus.Approved);
+    ViewBag.RejectedCount = await _context.Reviews.CountAsync(r => r.Status == ReviewStatus.Rejected);
+
+    return View(reviews);
+}
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> ApproveReview(int id, ReviewStatus returnStatus = ReviewStatus.Pending)
+{
+    var review = await _context.Reviews.FindAsync(id);
+    if (review == null) return NotFound();
+
+    review.Status = ReviewStatus.Approved;
+    await _context.SaveChangesAsync();
+
+    await RecalculateMechanicRatingAsync(review.MechanicId);
+
+    TempData["SuccessMessage"] = "Değerlendirme onaylandı ve yayına alındı.";
+    return RedirectToAction(nameof(Reviews), new { status = returnStatus });
+}
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> RejectReview(int id, ReviewStatus returnStatus = ReviewStatus.Pending)
+{
+    var review = await _context.Reviews.FindAsync(id);
+    if (review == null) return NotFound();
+
+    var wasApproved = review.Status == ReviewStatus.Approved;
+
+    // Silinmiyor, sadece gizleniyor
+    review.Status = ReviewStatus.Rejected;
+    await _context.SaveChangesAsync();
+
+    // Eğer daha önce yayında olan bir yorum gizlendiyse puanı yeniden hesapla
+    if (wasApproved)
+    {
+        await RecalculateMechanicRatingAsync(review.MechanicId);
+    }
+
+    TempData["SuccessMessage"] = "Değerlendirme reddedildi ve gizlendi (veritabanında arşivlendi).";
+    return RedirectToAction(nameof(Reviews), new { status = returnStatus });
+}
+
+private async Task RecalculateMechanicRatingAsync(string mechanicId)
+{
+    var mechanic = await _userManager.FindByIdAsync(mechanicId);
+    if (mechanic == null) return;
+
+    var approvedRatings = await _context.Reviews
+        .Where(r => r.MechanicId == mechanicId && r.Status == ReviewStatus.Approved)
+        .Select(r => r.Rating)
+        .ToListAsync();
+
+    mechanic.TotalReviews = approvedRatings.Count;
+    mechanic.AverageRating = approvedRatings.Count > 0
+        ? Math.Round(approvedRatings.Average(), 1)
+        : 0;
+
+    await _userManager.UpdateAsync(mechanic);
+}
 }

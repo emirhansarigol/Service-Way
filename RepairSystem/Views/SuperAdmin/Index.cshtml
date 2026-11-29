@@ -1,6 +1,7 @@
 @model IEnumerable<Domain.Entities.AppUser>
 @{
     ViewData["Title"] = "Tamirci Yönetimi";
+    int pendingReviews = ViewBag.PendingReviewCount ?? 0;
 }
 
 <!-- Sayfaya Özel Gelişmiş Stiller -->
@@ -14,7 +15,6 @@
         overflow: hidden;
     }
 
-    /* Tablo Tasarımı */
     .custom-table {
         margin-bottom: 0;
     }
@@ -49,7 +49,6 @@
         background-color: #f8fafc;
     }
 
-    /* Usta Avatarı */
     .mechanic-avatar {
         width: 42px;
         height: 42px;
@@ -65,7 +64,6 @@
         flex-shrink: 0;
     }
 
-    /* Rozet Stilleri */
     .badge-specialty {
         background-color: #eff6ff;
         color: #2563eb;
@@ -89,7 +87,6 @@
         font-size: 0.85rem;
     }
 
-    /* Aksiyon Butonları */
     .action-btn {
         width: 34px;
         height: 34px;
@@ -132,7 +129,19 @@
         color: #1e293b;
     }
 
-    /* Sayfa Giriş Animasyonu */
+    .btn-gradient-purple {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+    .btn-gradient-purple:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+        color: white;
+    }
+
     .fade-in-up {
         animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -158,9 +167,18 @@
         </div>
         
         <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="Reviews" class="btn btn-gradient-purple fw-bold px-4 py-2 rounded-pill shadow-sm d-flex align-items-center gap-2">
+                <i class="bi bi-shield-check"></i> Yorum Onayları
+                @if (pendingReviews > 0)
+                {
+                    <span class="badge bg-danger rounded-pill ms-1">@pendingReviews</span>
+                }
+            </a>
+
             <a asp-action="Categories" class="btn btn-gradient-warning fw-bold px-4 py-2 rounded-pill shadow-sm d-flex align-items-center gap-2">
                 <i class="bi bi-tags-fill"></i> Kategoriler
             </a>
+            
             <a asp-action="AddMechanic" class="btn btn-gradient-primary fw-bold px-4 py-2 rounded-pill shadow-sm d-flex align-items-center gap-2">
                 <i class="bi bi-plus-lg"></i> Yeni Usta Ekle
             </a>
@@ -233,7 +251,7 @@
                                     </span>
                                 </td>
 
-                                <!-- Uzmanlıklar (Rozetler) -->
+                                <!-- Uzmanlıklar -->
                                 <td>
                                     <div class="d-flex flex-wrap gap-1">
                                         @if (mechanic.Specialties != null && mechanic.Specialties.Any())
@@ -260,28 +278,24 @@
                                     </div>
                                 </td>
 
-                                <!-- İşlemler (Action Toolbar) -->
+                                <!-- İşlemler -->
                                 <td class="text-end pe-4">
                                     <div class="d-inline-flex gap-1 bg-light p-1 rounded-3 border">
-                                        <!-- Yorumları Gör -->
                                         <a asp-action="MechanicReviews" asp-route-id="@mechanic.Id" 
                                            class="action-btn bg-white text-info border shadow-xs" title="Müşteri Yorumları">
                                             <i class="bi bi-chat-text"></i>
                                         </a>
 
-                                        <!-- Düzenle -->
                                         <a asp-action="EditMechanic" asp-route-id="@mechanic.Id" 
                                            class="action-btn bg-white text-warning border shadow-xs" title="Profili Düzenle">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
 
-                                        <!-- Mail Gönder -->
                                         <a asp-action="SendMailToMechanic" asp-route-id="@mechanic.Id" 
                                            class="action-btn bg-white text-secondary border shadow-xs" title="E-Posta Gönder">
                                             <i class="bi bi-envelope"></i>
                                         </a>
 
-                                        <!-- Sil -->
                                         <form asp-action="DeleteMechanic" method="post" 
                                               onsubmit="return confirm('@mechanic.FirstName adlı ustayı sistemden kalıcı olarak silmek istediğinize emin misiniz?');" 
                                               class="d-inline m-0">

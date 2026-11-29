@@ -1,5 +1,5 @@
 namespace Domain.Entities;
-
+using Domain.Enums;
 public class Review
 {
     public int Id { get; set; }
@@ -11,7 +11,7 @@ public class Review
     // Yorum kime (hangi tamirciye) yapıldı?
     public string MechanicId { get; set; } = string.Empty;
     public AppUser Mechanic { get; set; } = null!;
-
+    public ReviewStatus Status { get; set; } = ReviewStatus.Pending;
     public int Rating { get; set; } // 1 ile 5 arası yıldız
     public string? Comment { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
