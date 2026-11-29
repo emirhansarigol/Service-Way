@@ -1,0 +1,204 @@
+@{
+    ViewData["Title"] = "Ustayı Değerlendir";
+}
+
+<!-- Sayfaya Özel Gelişmiş Stiller -->
+<style>
+    .review-wrapper {
+        background: var(--glass-bg, rgba(255, 255, 255, 0.95));
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .review-header {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+        border-radius: 24px 24px 0 0;
+    }
+
+    /* İnteraktif Yıldız Sistemi (Sadece CSS) */
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse; /* Sağdan sola dizer, CSS sibling (~) hilesi için şart */
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .star-rating input[type="radio"] {
+        display: none; /* Standart yuvarlak butonları gizle */
+    }
+
+    .star-rating label {
+        font-size: 3rem;
+        color: #e2e8f0; /* Pasif gri renk */
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Hover olunca veya seçilince kendisi ve solundaki (HTML'de sağındaki) tüm yıldızları sarı yap */
+    .star-rating label:hover,
+    .star-rating label:hover ~ label,
+    .star-rating input[type="radio"]:checked ~ label {
+        color: #fbbf24;
+        text-shadow: 0 0 15px rgba(251, 191, 36, 0.5);
+    }
+
+    .star-rating label:hover {
+        transform: scale(1.15);
+    }
+
+    /* Form Elemanları */
+    .custom-textarea {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem;
+        resize: none;
+        transition: all 0.3s ease;
+    }
+
+    .custom-textarea:focus {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+        outline: none;
+    }
+
+    /* Gradient Gönder Butonu */
+    .btn-warning-gradient {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        border-radius: 12px;
+        padding: 1.2rem;
+        transition: all 0.3s ease;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .btn-warning-gradient:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px rgba(245, 158, 11, 0.3);
+        color: #fff;
+    }
+
+    /* Durum Kartları Stilleri */
+    .status-card {
+        border-radius: 24px;
+        border: none;
+        padding: 3rem 2rem;
+    }
+
+    .icon-bounce {
+        animation: bounceIcon 2s infinite ease-in-out;
+    }
+
+    @@keyframes bounceIcon {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-15px); }
+    }
+
+    .fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+</style>
+
+<div class="container mt-5 mb-5 fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            
+            @* 1. KULLANICI İKİNCİ KEZ DEĞERLENDİRMEYE ÇALIŞIRSA *@
+            @if (ViewBag.AlreadyReviewed == true)
+            {
+                <div class="card status-card shadow-lg bg-white text-center border-0">
+                    <div class="display-1 text-warning mb-4 opacity-75 icon-bounce">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Bu Hizmet Puanlanmış</h3>
+                    <p class="text-muted mt-2 mb-4" style="font-size: 1.1rem;">
+                        Bu arıza talebine ait usta değerlendirmesi zaten sistemimizde kayıtlı. Şeffaflık gereği her hizmet sadece bir kez puanlanabilir.
+                    </p>
+                    <a href="/" class="btn btn-light border rounded-pill px-5 py-2 fw-bold text-dark hover-primary transition-all shadow-sm">
+                        <i class="bi bi-house-door-fill me-2"></i> Ana Sayfaya Dön
+                    </a>
+                </div>
+            }
+            @* 2. DEĞERLENDİRME İLK KEZ BAŞARIYLA GÖNDERİLDİYSE *@
+            else if (ViewBag.Success == true)
+            {
+                <div class="card status-card shadow-lg bg-white text-center border-0" style="background: linear-gradient(to bottom, #ffffff, #f0fdf4);">
+                    <div class="display-1 text-success mb-4 icon-bounce">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                    <h3 class="text-success fw-bold">Değerlendirmeniz Alındı!</h3>
+                    <p class="lead mt-3 text-dark">
+                        <strong>@ViewBag.MechanicName</strong> adlı usta için verdiğiniz puan profile başarıyla işlendi.
+                    </p>
+                    <p class="text-muted small mb-4">Geri bildiriminizle platformun hizmet kalitesini artırdığınız için teşekkür ederiz.</p>
+                    <a href="/" class="btn btn-success rounded-pill px-5 py-3 fw-bold shadow-sm box-shadow-hover transition-all">
+                        Ana Sayfaya Dön
+                    </a>
+                </div>
+            }
+            @* 3. HENÜZ DEĞERLENDİRME YAPILMADIYSA FORM GÖRÜNSÜN *@
+            else
+            {
+                <div class="review-wrapper">
+                    <div class="review-header">
+                        <h4 class="mb-1 fw-bold"><i class="bi bi-stars"></i> Hizmeti Değerlendirin</h4>
+                        <p class="mb-0 text-white-50">Memnuniyetinizi paylaşın</p>
+                    </div>
+                    <div class="card-body p-4 p-md-5 bg-white">
+                        
+                        <div class="text-center mb-5">
+                            <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <i class="bi bi-person-badge text-warning display-4"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">@ViewBag.MechanicName</h5>
+                            <p class="text-muted small">Bu ustanın hizmetinden ne kadar memnun kaldınız?</p>
+                        </div>
+                        
+                        <form asp-action="Review" method="post">
+                            <input type="hidden" name="trackingCode" value="@ViewBag.TrackingCode" />
+                            <input type="hidden" name="mechanicId" value="@ViewBag.MechanicId" />
+                            
+                            <!-- İNTERAKTİF YILDIZ ALANI -->
+                            <div class="mb-5 text-center">
+                                <div class="star-rating">
+                                    <!-- CSS sibling hilesi için 5'ten 1'e doğru yazılır -->
+                                    <input type="radio" id="star5" name="rating" value="5" required />
+                                    <label for="star5" title="Harika"><i class="bi bi-star-fill"></i></label>
+
+                                    <input type="radio" id="star4" name="rating" value="4" />
+                                    <label for="star4" title="İyi"><i class="bi bi-star-fill"></i></label>
+
+                                    <input type="radio" id="star3" name="rating" value="3" />
+                                    <label for="star3" title="Normal"><i class="bi bi-star-fill"></i></label>
+
+                                    <input type="radio" id="star2" name="rating" value="2" />
+                                    <label for="star2" title="Kötü"><i class="bi bi-star-fill"></i></label>
+
+                                    <input type="radio" id="star1" name="rating" value="1" />
+                                    <label for="star1" title="Berbat"><i class="bi bi-star-fill"></i></label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark ms-1">Yorumunuz <span class="text-muted fw-normal">(İsteğe Bağlı)</span></label>
+                                <textarea name="comment" class="form-control custom-textarea" rows="4" placeholder="Ustanın işçiliği nasıldı? Diğer müşterilere ne tavsiye edersiniz?"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-warning-gradient w-100 fs-5 mt-2">
+                                Değerlendirmeyi Gönder <i class="bi bi-send-fill ms-2"></i>
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,249 @@
+@{
+    ViewData["Title"] = "Personel Girişi";
+}
+
+<!-- Sayfaya Özel Kurumsal Giriş Stilleri -->
+<style>
+    /* Sayfanın geri kalanını ortalamak için flex yapısı */
+    .login-wrapper {
+        min-height: calc(100vh - 150px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+    }
+
+    .login-card {
+        background: var(--glass-bg, rgba(255, 255, 255, 0.95));
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        width: 100%;
+        max-width: 450px;
+        position: relative;
+    }
+
+    /* Üst kısımdaki kurumsal mavi şerit/degrade */
+    .login-header {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        padding: 2.5rem 2rem 2rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .login-header::after {
+        content: '';
+        position: absolute;
+        bottom: -20px;
+        left: 0;
+        right: 0;
+        height: 40px;
+        background: var(--glass-bg, rgba(255, 255, 255, 0.95));
+        border-radius: 50% 50% 0 0;
+    }
+
+    .brand-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1rem;
+        box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        transform: rotate(-5deg);
+        transition: transform 0.3s ease;
+    }
+
+    .login-card:hover .brand-icon {
+        transform: rotate(0deg) scale(1.05);
+    }
+
+    /* Form ve Floating Label Ayarları */
+    .form-floating > .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding-left: 3rem; /* Sol taraftaki ikon için boşluk */
+        transition: all 0.3s ease;
+        background-color: #f8fafc;
+    }
+
+    .form-floating > .form-control:focus {
+        border-color: #2563eb;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-floating > label {
+        padding-left: 3rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    /* Inputların içindeki ikonlar */
+    .input-icon {
+        position: absolute;
+        top: 50%;
+        left: 1rem;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 1.2rem;
+        z-index: 10;
+        transition: color 0.3s ease;
+    }
+
+    .form-control:focus ~ .input-icon {
+        color: #2563eb;
+    }
+
+    /* Şifre Göster/Gizle Butonu */
+    .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 1rem;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        z-index: 10;
+        padding: 0;
+        transition: color 0.2s;
+    }
+
+    .password-toggle:hover {
+        color: #0f172a;
+    }
+
+    /* Giriş Butonu */
+    .btn-login {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: none;
+        color: white;
+        border-radius: 12px;
+        padding: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        color: white;
+    }
+
+    /* Animasyon */
+    .fade-in-scale {
+        animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @@keyframes fadeInScale {
+        from { opacity: 0; transform: scale(0.95) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* .NET Validation hatalarını özelleştirme */
+    .validation-summary-errors {
+        background-color: #fef2f2;
+        border-left: 4px solid #ef4444;
+        padding: 1rem;
+        border-radius: 8px;
+        color: #b91c1c;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+    .validation-summary-errors ul {
+        margin-bottom: 0;
+        padding-left: 1.5rem;
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-card fade-in-scale">
+        
+        <!-- Üst Kısım / Branding -->
+        <div class="login-header">
+            <div class="brand-icon">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <h3 class="text-white fw-bold mb-1">RepairSystem</h3>
+            <p class="text-white-50 small mb-0">Yetkili Personel Girişi</p>
+        </div>
+
+        <!-- Form Kısmı -->
+        <div class="card-body p-4 p-md-5 pt-4">
+            <form asp-action="Login" method="post" class="needs-validation" novalidate>
+                
+                <!-- Hata Mesajları Alanı -->
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <!-- E-Posta Alanı -->
+                <div class="position-relative mb-4">
+                    <div class="form-floating">
+                        <input type="email" name="email" id="emailInput" class="form-control" placeholder="ornek@mail.com" required autocomplete="email" />
+                        <label for="emailInput">E-Posta Adresi</label>
+                    </div>
+                    <i class="bi bi-envelope-fill input-icon"></i>
+                </div>
+
+                <!-- Şifre Alanı -->
+                <div class="position-relative mb-5">
+                    <div class="form-floating">
+                        <input type="password" name="password" id="passwordInput" class="form-control" placeholder="Şifreniz" required autocomplete="current-password" />
+                        <label for="passwordInput">Şifre</label>
+                    </div>
+                    <i class="bi bi-key-fill input-icon"></i>
+                    
+                    <!-- Şifre Göster/Gizle İkonu -->
+                    <button type="button" class="password-toggle" id="togglePassword" tabindex="-1">
+                        <i class="bi bi-eye-slash-fill fs-5"></i>
+                    </button>
+                </div>
+
+                <!-- Gönder Butonu -->
+                <button type="submit" class="btn btn-login w-100 fs-5 d-flex justify-content-center align-items-center gap-2">
+                    Giriş Yap <i class="bi bi-box-arrow-in-right"></i>
+                </button>
+                
+                <!-- Alt Bilgi -->
+                <div class="text-center mt-4">
+                    <a href="/" class="text-muted text-decoration-none small hover-primary transition-all">
+                        <i class="bi bi-arrow-left me-1"></i> Müşteri Ekranına Dön
+                    </a>
+                </div>
+                
+            </form>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Şifre Göster/Gizle JavaScript Kodu -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const togglePassword = document.querySelector('#togglePassword');
+        const passwordInput = document.querySelector('#passwordInput');
+        const icon = togglePassword.querySelector('i');
+
+        togglePassword.addEventListener('click', function (e) {
+            // Şifre input tipini değiştir
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Göz ikonunu değiştir
+            if (type === 'password') {
+                icon.classList.remove('bi-eye-fill');
+                icon.classList.add('bi-eye-slash-fill');
+            } else {
+                icon.classList.remove('bi-eye-slash-fill');
+                icon.classList.add('bi-eye-fill');
+            }
+        });
+    });
+</script>

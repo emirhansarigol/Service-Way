@@ -1,0 +1,249 @@
+@using Domain.Enums
+@model IEnumerable<Domain.Entities.RepairRequest>
+
+@{
+    ViewData["Title"] = "Tamirci Paneli";
+}
+
+<!-- Dashboard Özel Stilleri -->
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #2563eb, #4f46e5) !important;
+        color: #ffffff !important;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.4);
+    }
+
+    .dashboard-header h2,
+    .dashboard-header p,
+    .dashboard-header span,
+    .dashboard-header strong,
+    .dashboard-header i {
+        color: #ffffff !important;
+    }
+
+    .job-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 16px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        opacity: 0;
+        animation: fadeInCard 0.5s ease forwards;
+    }
+
+    .job-card:hover {
+        transform: translateY(-5px) scale(1.01);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        border-color: rgba(37, 99, 235, 0.2);
+    }
+
+    .status-badge {
+        font-weight: 600;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .status-badge.bg-waiting {
+        background-color: #fef3c7;
+        color: #d97706;
+    }
+
+    .status-badge.bg-progress {
+        background-color: #dbeafe;
+        color: #2563eb;
+    }
+
+    .status-badge.bg-completed {
+        background-color: #d1fae5;
+        color: #059669;
+    }
+
+    .detail-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .detail-icon {
+        color: var(--primary-color);
+        font-size: 1.1rem;
+        margin-top: 0.1rem;
+    }
+
+    @@keyframes fadeInCard {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+        background: var(--glass-bg);
+        border: 2px dashed #cbd5e1;
+        border-radius: 16px;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+
+    <!-- Karşılama Alanı -->
+    <div class="dashboard-header d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-2"></i>Tamirci Paneli</h2>
+            <p class="mb-0 opacity-75">Sana atanan işleri buradan yönetebilirsin.</p>
+        </div>
+        <div class="mt-3 mt-md-0 bg-white bg-opacity-25 rounded-pill px-4 py-2">
+            <span class="fw-medium">Toplam İş:</span> <strong class="fs-5 ms-1">@Model.Count()</strong>
+        </div>
+    </div>
+
+    <!-- Hata Bildirimi (Örn: ArtVoice servisine ulaşılamadığında) -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center border-0 shadow-sm rounded-4 mb-4">
+            <i class="bi bi-exclamation-triangle-fill fs-5 me-3"></i>
+            <div class="fw-medium">@TempData["ErrorMessage"]</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state text-center p-5 page-enter-animation">
+            <div class="display-1 text-muted mb-3 opacity-50">
+                <i class="bi bi-cup-hot"></i>
+            </div>
+            <h4 class="fw-bold text-dark">Harika! Şu an bekleyen işin yok.</h4>
+            <p class="text-muted">Kahveni yudumlayabilirsin, yeni bir talep geldiğinde burada görünecek.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+
+            @foreach (var job in Model)
+            {
+                <div class="col">
+                    <div class="job-card p-4">
+
+                        <!-- Kart Başlığı -->
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex flex-column">
+                                <span class="text-muted small fw-medium mb-1">Takip Kodu</span>
+                                <span class="fw-bold text-dark fs-5 font-monospace">#@job.TrackingCode</span>
+                            </div>
+
+                            @if (job.Status == RequestStatus.Accepted)
+                            {
+                                <span class="status-badge bg-waiting"><i class="bi bi-hourglass-split"></i> Onay Bekliyor</span>
+                            }
+                            else if (job.Status == RequestStatus.InProgress)
+                            {
+                                <span class="status-badge bg-progress"><i class="bi bi-gear-wide-connected form-spin"></i> İşlemde</span>
+                            }
+                            else if (job.Status == RequestStatus.Completed)
+                            {
+                                <span class="status-badge bg-completed"><i class="bi bi-check-circle-fill"></i> Tamamlandı</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary rounded-pill">@job.Status</span>
+                            }
+                        </div>
+
+                        <hr class="text-muted opacity-25 mt-0 mb-3" />
+
+                        <!-- Kart Gövdesi -->
+                        <div class="flex-grow-1 mb-4">
+                            <h5 class="fw-bold text-dark mb-3">@job.IssueDescription</h5>
+
+                            <div class="detail-row">
+                                <i class="bi bi-telephone-fill detail-icon"></i>
+                                <span>
+                                    <a href="tel:@job.ContactPhone" class="text-decoration-none text-dark hover-primary transition-all fw-medium">
+                                        @job.ContactPhone
+                                    </a>
+                                </span>
+                            </div>
+
+                            <div class="detail-row">
+                                <i class="bi bi-geo-alt-fill detail-icon text-danger"></i>
+                                <span>
+                                    @job.FullAddress<br />
+                                    <small class="fw-medium text-dark">@job.District, @job.City</small>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Kart Altı (Aksiyon Butonları) -->
+                        <div class="mt-auto">
+                            @if (job.Status == RequestStatus.Accepted)
+                            {
+                                <div class="d-flex gap-2">
+                                    <form asp-action="AcceptJob" method="post" class="flex-grow-1 m-0">
+                                        <input type="hidden" name="requestId" value="@job.Id" />
+                                        <button type="submit" class="btn btn-success w-100 rounded-pill fw-semibold shadow-sm box-shadow-hover">
+                                            <i class="bi bi-check-lg me-1"></i> Kabul Et
+                                        </button>
+                                    </form>
+                                    <form asp-action="RejectJob" method="post" class="m-0">
+                                        <input type="hidden" name="requestId" value="@job.Id" />
+                                        <button type="submit" class="btn btn-outline-danger rounded-pill fw-semibold transition-all">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                            else if (job.Status == RequestStatus.InProgress)
+                            {
+                                <div class="d-flex flex-column gap-2">
+                                    @if (!string.IsNullOrEmpty(job.ArtVoiceChannelId))
+                                    {
+                                        <a asp-action="Chat" asp-route-requestId="@job.Id" class="btn btn-outline-primary w-100 rounded-pill fw-semibold py-2">
+                                            <i class="bi bi-chat-dots-fill me-1"></i> Müşteriyle Mesajlaş
+                                        </a>
+                                    }
+
+                                    <form asp-action="FinishJob" method="post" class="m-0">
+                                        <input type="hidden" name="requestId" value="@job.Id" />
+                                        <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold shadow-sm box-shadow-hover py-2">
+                                            <i class="bi bi-stars me-1"></i> İşi Bitir
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                            else if (job.Status == RequestStatus.Completed && !string.IsNullOrEmpty(job.ArtVoiceChannelId))
+                            {
+                                <a asp-action="Chat" asp-route-requestId="@job.Id" class="btn btn-outline-secondary w-100 rounded-pill fw-semibold py-2">
+                                    <i class="bi bi-clock-history me-1"></i> Mesaj Geçmişi
+                                </a>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @@keyframes spin { 100% { transform: rotate(360deg); } }
+            .form-spin { display: inline-block; animation: spin 4s linear infinite; }
+        `;
+        document.head.appendChild(style);
+    });
+</script>

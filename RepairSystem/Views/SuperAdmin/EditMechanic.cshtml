@@ -1,0 +1,264 @@
+@model Application.DTOs.UpdateMechanicDto
+@{
+    ViewData["Title"] = "Usta Düzenle";
+}
+
+<!-- Sayfaya Özel Gelişmiş Stiller -->
+<style>
+    .form-wrapper {
+        background: var(--glass-bg, rgba(255, 255, 255, 0.95));
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    /* Güncelleme sayfasına özel turuncu/kehribar başlık alanı */
+    .form-header-edit {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .section-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #d97706; /* Başlıklar da temaya uygun turuncu */
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+        margin-left: 0.5rem;
+    }
+
+    /* Floating Label Özelleştirmeleri */
+    .form-floating > .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        box-shadow: none !important;
+    }
+
+    /* Input Focus rengi temaya uygun (Amber) */
+    .form-floating > .form-control:focus {
+        border-color: #f59e0b;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15) !important;
+    }
+
+    .form-floating > label {
+        color: #64748b;
+        font-weight: 500;
+        padding-left: 1.25rem;
+    }
+    
+    /* Şifre alanına özel uyarı stili */
+    .password-optional-input {
+        border-color: #fcd34d !important;
+        background-color: #fffbeb !important;
+    }
+    .password-optional-input:focus {
+        border-color: #f59e0b !important;
+    }
+
+    /* Kutu (Pill) Şeklinde Checkbox Tasarımı (Seçimler Mavi Kalıyor - Bütünlük için) */
+    .category-checkbox input[type="checkbox"] {
+        display: none;
+    }
+
+    .category-checkbox label {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 1rem 0.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        color: #64748b;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        user-select: none;
+    }
+
+    .category-checkbox label:hover {
+        border-color: #cbd5e1;
+        background-color: #f1f5f9;
+        transform: translateY(-2px);
+    }
+
+    .category-checkbox input[type="checkbox"]:checked + label {
+        background-color: #2563eb;
+        border-color: #2563eb;
+        color: white;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        transform: translateY(-2px);
+    }
+
+    /* Güncelleme (Edit) Butonu */
+    .btn-edit {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        color: white;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        border-radius: 12px;
+        padding: 1rem 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);
+        color: white;
+    }
+
+    /* Animasyon */
+    .fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="container mt-5 mb-5 fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            
+            <div class="form-wrapper">
+                <!-- Şık Başlık Alanı -->
+                <div class="form-header-edit">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white bg-opacity-25 text-white rounded-circle mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-pencil-square display-5"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Usta Bilgilerini Güncelle</h3>
+                    <p class="text-white-50 mb-0"><strong>@Model.FirstName @Model.LastName</strong> adlı ustanın profilini düzenliyorsunuz.</p>
+                </div>
+
+                <div class="p-4 p-md-5">
+                    
+                    <form asp-action="EditMechanic" method="post" class="needs-validation" novalidate>
+                        <!-- ID Gizli Tutuluyor -->
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <!-- 1. BÖLÜM: Kişisel Bilgiler -->
+                        <div class="section-title">
+                            <i class="bi bi-person-lines-fill"></i> Kişisel Bilgiler
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="FirstName" class="form-control" placeholder="Ad" required />
+                                    <label asp-for="FirstName">Ad *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="LastName" class="form-control" placeholder="Soyad" required />
+                                    <label asp-for="LastName">Soyad *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. BÖLÜM: Hesap ve Şirket Bilgileri -->
+                        <div class="section-title">
+                            <i class="bi bi-briefcase-fill"></i> Hesap & İş Bilgileri
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="Email" type="email" class="form-control" placeholder="E-Posta" required />
+                                    <label asp-for="Email">E-Posta Adresi *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <!-- Şifre değiştirme alanı özel olarak belirtildi -->
+                                <div class="form-floating">
+                                    <input asp-for="Password" type="password" class="form-control password-optional-input" placeholder="Yeni Şifre" autocomplete="new-password" />
+                                    <label asp-for="Password" class="text-dark fw-bold">Yeni Şifre</label>
+                                </div>
+                                <div class="form-text text-muted mt-2" style="font-size: 0.8rem;">
+                                    <i class="bi bi-info-circle-fill text-warning me-1"></i> Şifreyi değiştirmeyecekseniz lütfen <strong>boş bırakın.</strong>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="CompanyName" class="form-control" placeholder="Şirket" required />
+                                    <label asp-for="CompanyName">Şirket/Servis Adı *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select asp-for="ServiceCityId" class="form-select" required>
+                                        <option value="" disabled selected>Şehir Seçin...</option>
+                                        @if (ViewBag.Cities != null)
+                                        {
+                                            foreach (var city in ViewBag.Cities)
+                                            {
+                                                <option value="@city.Id">@city.Name</option>
+                                            }
+                                        }
+                                    </select>
+                                    <label asp-for="ServiceCityId">Hizmet Verdiği Şehir *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. BÖLÜM: Uzmanlık Alanları -->
+                        <div class="section-title">
+                            <i class="bi bi-tools"></i> Uzmanlık Kategorileri
+                        </div>
+                        <p class="text-muted small mb-3">Ustanın seçili kategorilerini güncelleyebilirsiniz.</p>
+                        
+                        <div class="row g-2 mb-2">
+                            @foreach (var category in ViewBag.Categories)
+                            {
+                                // Ustanın daha önce seçtiği kategorileri kontrol edip 'checked' özelliğini ekliyoruz.
+                                var isChecked = (Model.SelectedCategoryIds != null && Model.SelectedCategoryIds.Contains(category.Id)) ? "checked" : "";
+                                
+                                <div class="col-6 col-md-4">
+                                    <div class="category-checkbox">
+                                        <input type="checkbox" name="SelectedCategoryIds" value="@category.Id" id="cat_@category.Id" @isChecked>
+                                        <label for="cat_@category.Id">
+                                            @category.Name
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Aksiyon Butonları -->
+                        <div class="d-flex flex-column flex-sm-row justify-content-end gap-3 mt-5 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-light border rounded-3 fw-bold px-4 py-2 text-dark hover-primary transition-all text-center">
+                                İptal Et
+                            </a>
+                            <button type="submit" class="btn btn-edit d-flex justify-content-center align-items-center gap-2 text-white">
+                                <i class="bi bi-check2-circle fs-5"></i> Değişiklikleri Kaydet
+                            </button>
+                        </div>
+                        
+                    </form>
+
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>

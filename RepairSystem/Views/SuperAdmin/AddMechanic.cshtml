@@ -1,0 +1,252 @@
+@model Application.DTOs.AddMechanicDto
+@{
+    ViewData["Title"] = "Yeni Usta Ekle";
+}
+
+<!-- Sayfaya Özel Gelişmiş Stiller -->
+<style>
+    .form-wrapper {
+        background: var(--glass-bg, rgba(255, 255, 255, 0.95));
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        color: white;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .section-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #2563eb;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+        margin-left: 0.5rem;
+    }
+
+    /* Floating Label Özelleştirmeleri */
+    .form-floating > .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        box-shadow: none !important;
+    }
+
+    .form-floating > .form-control:focus {
+        border-color: #2563eb;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
+    }
+
+    .form-floating > label {
+        color: #64748b;
+        font-weight: 500;
+        padding-left: 1.25rem;
+    }
+
+    /* Kutu (Pill) Şeklinde Checkbox Tasarımı */
+    .category-checkbox input[type="checkbox"] {
+        display: none; /* Varsayılan çirkin kutuyu gizle */
+    }
+
+    .category-checkbox label {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 1rem 0.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        color: #64748b;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        user-select: none;
+    }
+
+    .category-checkbox label:hover {
+        border-color: #cbd5e1;
+        background-color: #f1f5f9;
+        transform: translateY(-2px);
+    }
+
+    /* Checkbox seçildiğinde devreye giren stil */
+    .category-checkbox input[type="checkbox"]:checked + label {
+        background-color: #2563eb;
+        border-color: #2563eb;
+        color: white;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        transform: translateY(-2px);
+    }
+
+    /* Gradient Gönder Butonu */
+    .btn-gradient {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: none;
+        color: white;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        border-radius: 12px;
+        padding: 1rem 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        color: white;
+    }
+
+    /* Animasyon (Razor hatası vermemesi için @@ kullanıldı) */
+    .fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="container mt-5 mb-5 fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            
+            <div class="form-wrapper">
+                <!-- Şık Başlık Alanı -->
+                <div class="form-header">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white bg-opacity-10 text-white rounded-circle mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-person-badge-fill display-5"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Sisteme Yeni Usta Kaydet</h3>
+                    <p class="text-white-50 mb-0">Platforma yetkili bir tamirci profili ekliyorsunuz.</p>
+                </div>
+
+                <div class="p-4 p-md-5">
+                    
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger shadow-sm border-0 rounded-3 mb-4 fw-medium"></div>
+
+                    <form asp-action="AddMechanic" method="post" class="needs-validation" novalidate>
+                        
+                        <!-- 1. BÖLÜM: Kişisel Bilgiler -->
+                        <div class="section-title">
+                            <i class="bi bi-person-lines-fill"></i> Kişisel Bilgiler
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="FirstName" class="form-control" placeholder="Örn: Ahmet" required />
+                                    <label asp-for="FirstName">Ad *</label>
+                                </div>
+                                <span asp-validation-for="FirstName" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="LastName" class="form-control" placeholder="Örn: Yılmaz" required />
+                                    <label asp-for="LastName">Soyad *</label>
+                                </div>
+                                <span asp-validation-for="LastName" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+
+                        <!-- 2. BÖLÜM: Hesap ve Şirket Bilgileri -->
+                        <div class="section-title">
+                            <i class="bi bi-briefcase-fill"></i> Hesap & İş Bilgileri
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="Email" type="email" class="form-control" placeholder="usta@mail.com" required autocomplete="email" />
+                                    <label asp-for="Email">E-Posta Adresi *</label>
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="Password" type="password" class="form-control" placeholder="Şifre" required autocomplete="new-password" />
+                                    <label asp-for="Password">Şifre Belirle *</label>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="CompanyName" class="form-control" placeholder="Örn: Yılmaz Teknik" required />
+                                    <label asp-for="CompanyName">Şirket/Servis Adı *</label>
+                                </div>
+                                <span asp-validation-for="CompanyName" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ServiceCityId" class="form-label fw-bold">Hizmet Verdiği Şehir *</label>
+                                <select asp-for="ServiceCityId" class="form-select" required>
+                                    <option value="" disabled selected>Şehir Seçin...</option>
+                                    @if (ViewBag.Cities != null)
+                                    {
+                                        foreach (var city in ViewBag.Cities)
+                                        {
+                                            <option value="@city.Id">@city.Name</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="ServiceCityId" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+
+                        <!-- 3. BÖLÜM: Uzmanlık Alanları -->
+                        <div class="section-title">
+                            <i class="bi bi-tools"></i> Uzmanlık Kategorileri
+                        </div>
+                        <p class="text-muted small mb-3">Ustanın hizmet verebileceği alanları seçin (Birden fazla seçilebilir).</p>
+                        
+                        <div class="row g-2 mb-2">
+                            @foreach (var category in ViewBag.Categories)
+                            {
+                                <div class="col-6 col-md-4">
+                                    <div class="category-checkbox">
+                                        <!-- Checkbox gizli, Label bir buton gibi davranıyor -->
+                                        <input type="checkbox" name="SelectedCategoryIds" value="@category.Id" id="cat_@category.Id">
+                                        <label for="cat_@category.Id">
+                                            @category.Name
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <span asp-validation-for="SelectedCategoryIds" class="text-danger small d-block mb-4"></span>
+
+                        <!-- Aksiyon Butonları -->
+                        <div class="d-flex flex-column flex-sm-row justify-content-end gap-3 mt-5 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-light border rounded-3 fw-bold px-4 py-2 text-dark hover-primary transition-all text-center">
+                                İptal Et
+                            </a>
+                            <button type="submit" class="btn btn-gradient d-flex justify-content-center align-items-center gap-2 text-white">
+                                <i class="bi bi-person-check-fill fs-5"></i> Ustayı Kaydet
+                            </button>
+                        </div>
+                        
+                    </form>
+
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>

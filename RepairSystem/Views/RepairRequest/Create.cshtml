@@ -1,0 +1,226 @@
+@model Application.DTOs.CreateRepairRequestDto
+
+@{
+    ViewData["Title"] = "Arıza Talebi Oluştur";
+}
+
+<!-- Form Özel Stilleri -->
+<style>
+    .form-wrapper {
+        background: var(--glass-bg, rgba(255, 255, 255, 0.9));
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        color: white;
+        padding: 2.5rem 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .form-header::after {
+        content: '';
+        position: absolute;
+        bottom: -50px;
+        right: -50px;
+        width: 150px;
+        height: 150px;
+        background: radial-gradient(circle, rgba(37,99,235,0.2) 0%, rgba(255,255,255,0) 70%);
+        border-radius: 50%;
+    }
+
+    .section-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--primary-color, #2563eb);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+        margin-left: 0.5rem;
+    }
+
+    /* Floating Label Özelleştirmeleri */
+    .form-floating > .form-control,
+    .form-floating > .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        box-shadow: none !important;
+    }
+
+    .form-floating > .form-control:focus,
+    .form-floating > .form-select:focus {
+        border-color: var(--primary-color, #2563eb);
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
+    }
+
+    .form-floating > label {
+        color: #64748b;
+        font-weight: 500;
+        padding-left: 1.25rem;
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+    }
+
+    /* Gradient Gönder Butonu */
+    .btn-gradient {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: none;
+        color: white;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        border-radius: 12px;
+        padding: 1.2rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-gradient:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px rgba(37, 99, 235, 0.25);
+    }
+
+    .fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+</style>
+
+<div class="container mt-5 mb-5 fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            
+            <div class="form-wrapper">
+                <!-- Şık Başlık Alanı -->
+                <div class="form-header text-center">
+                    <i class="bi bi-tools display-4 text-primary mb-3 opacity-75"></i>
+                    <h2 class="fw-bold mb-1">Yeni Arıza Talebi</h2>
+                    <p class="text-white-50 mb-0">Cihazınızın sorununu bize iletin, en yakın ustamız hemen teklif versin.</p>
+                </div>
+
+                <div class="p-4 p-md-5">
+                    <form asp-action="Create" method="post" class="needs-validation" novalidate>
+                        
+                        <!-- 1. BÖLÜM: İletişim -->
+                        <div class="section-title">
+                            <i class="bi bi-person-lines-fill"></i> İletişim Bilgileri
+                        </div>
+                        <div class="row g-3 mb-5">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="ContactPhone" class="form-control" placeholder="05XX XXX XX XX" required autocomplete="tel" />
+                                    <label asp-for="ContactPhone">Telefon Numaranız *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="ContactEmail" type="email" class="form-control" placeholder="ornek@mail.com" autocomplete="email" />
+                                    <label asp-for="ContactEmail">E-Posta (Opsiyonel)</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. BÖLÜM: Cihaz ve Arıza -->
+                        <div class="section-title">
+                            <i class="bi bi-wrench-adjustable"></i> Cihaz & Arıza Detayı
+                        </div>
+                        <div class="row g-3 mb-5">
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <!-- 🚀 KATEGORİYİ DİNAMİK YAPTIK -->
+                                    <select asp-for="CategoryId" class="form-select" required>
+                                        <option value="" disabled selected>Kategori Seçin...</option>
+                                        @if (ViewBag.Categories != null)
+                                        {
+                                            foreach (var category in ViewBag.Categories)
+                                            {
+                                                <option value="@category.Id">@category.Name</option>
+                                            }
+                                        }
+                                    </select>
+                                    <!-- 🚀 LABEL SELECT'TEN SONRA GELDİ -->
+                                    <label asp-for="CategoryId">Ürün Kategorisi *</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <textarea asp-for="IssueDescription" class="form-control" placeholder="Cihazın problemi nedir?" required></textarea>
+                                    <label asp-for="IssueDescription">Arıza Detayı (Örn: Motor ses yapıyor, soğutmuyor) *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. BÖLÜM: Konum -->
+                        <div class="section-title">
+                            <i class="bi bi-geo-alt-fill"></i> Konum Bilgileri
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <!-- 🚀 YAZILARIN ÜST ÜSTE BİNME (KAYMA) SORUNU ÇÖZÜLDÜ -->
+                                <div class="form-floating">
+                                    <select asp-for="CityId" class="form-select" required>
+                                        <option value="" disabled selected>Şehir Seçiniz...</option>
+                                        @if (ViewBag.Cities != null)
+                                        {
+                                            foreach (var city in ViewBag.Cities)
+                                            {
+                                                <option value="@city.Id">@city.Name</option>
+                                            }
+                                        }
+                                    </select>
+                                    <label asp-for="CityId">Şehir *</label>
+                                </div>
+                                <span asp-validation-for="CityId" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="District" class="form-control" placeholder="Örn: Merkez" required />
+                                    <label asp-for="District">İlçe *</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <textarea asp-for="FullAddress" class="form-control" style="min-height: 80px;" placeholder="Mahalle, Sokak, No..." required></textarea>
+                                    <label asp-for="FullAddress">Açık Adres (Sadece usta görebilir) *</label>
+                                </div>
+                                <div class="form-text text-muted mt-2 small">
+                                    <i class="bi bi-shield-lock-fill text-success me-1"></i> Adres bilgileriniz gizli tutulur, sadece işi kabul eden ustaya gösterilir.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gizli Harita Değerleri -->
+                        <input type="hidden" asp-for="Latitude" value="41.0082" />
+                        <input type="hidden" asp-for="Longitude" value="28.9784" />
+
+                        <!-- Gönder Butonu -->
+                        <div class="mt-5">
+                            <button type="submit" class="btn btn-gradient w-100 d-flex justify-content-center align-items-center gap-2 fs-5">
+                                Talebi Gönder ve Teklif Al <i class="bi bi-arrow-right-circle-fill"></i>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>

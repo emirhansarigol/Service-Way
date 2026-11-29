@@ -1,0 +1,153 @@
+@model Domain.Entities.Category
+@{
+    ViewData["Title"] = "Kategori Düzenle";
+}
+
+<!-- Sayfaya Özel Gelişmiş Stiller -->
+<style>
+    .form-wrapper {
+        background: var(--glass-bg, rgba(255, 255, 255, 0.95));
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    /* Güncelleme sayfasına özel turuncu/kehribar başlık alanı */
+    .form-header-edit {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .section-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #d97706; /* Temaya uygun turuncu */
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+        margin-left: 0.5rem;
+    }
+
+    /* Floating Label Özelleştirmeleri */
+    .form-floating > .form-control,
+    .form-floating > textarea {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        box-shadow: none !important;
+    }
+
+    /* Input Focus rengi temaya uygun (Amber) */
+    .form-floating > .form-control:focus,
+    .form-floating > textarea:focus {
+        border-color: #f59e0b;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15) !important;
+    }
+
+    .form-floating > label {
+        color: #64748b;
+        font-weight: 500;
+        padding-left: 1.25rem;
+    }
+
+    /* Güncelleme (Edit) Butonu */
+    .btn-edit {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        color: white;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        border-radius: 12px;
+        padding: 1rem 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);
+        color: white;
+    }
+
+    /* Animasyon */
+    .fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="container mt-5 mb-5 fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            
+            <div class="form-wrapper">
+                <!-- Şık Başlık Alanı -->
+                <div class="form-header-edit">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white bg-opacity-25 text-white rounded-circle mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-tags-fill display-5"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Kategori Güncelle</h3>
+                    <p class="text-white-50 mb-0"><strong>@Model.Name</strong> kategorisinin detaylarını düzenliyorsunuz.</p>
+                </div>
+
+                <div class="p-4 p-md-5">
+                    
+                    <form asp-action="EditCategory" method="post" class="needs-validation" novalidate>
+                        
+                        <!-- ID Gizli Tutuluyor -->
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="section-title">
+                            <i class="bi bi-pencil-square"></i> Kategori Bilgileri
+                        </div>
+                        
+                        <div class="form-floating mb-4">
+                            <input asp-for="Name" class="form-control" placeholder="Kategori Adı" required />
+                            <label asp-for="Name">Kategori Adı *</label>
+                            <span asp-validation-for="Name" class="text-danger small mt-1 d-block ms-1"></span>
+                        </div>
+                        
+                        <div class="form-floating mb-5">
+                            <textarea asp-for="Description" class="form-control" style="height: 120px;" placeholder="Açıklama (İsteğe bağlı)"></textarea>
+                            <label asp-for="Description">Açıklama (İsteğe bağlı)</label>
+                            <span asp-validation-for="Description" class="text-danger small mt-1 d-block ms-1"></span>
+                        </div>
+
+                        <!-- Aksiyon Butonları -->
+                        <div class="d-flex flex-column flex-sm-row justify-content-end gap-3 pt-3 border-top">
+                            <a asp-action="Categories" class="btn btn-light border rounded-3 fw-bold px-4 py-2 text-dark hover-primary transition-all text-center">
+                                İptal Et
+                            </a>
+                            <button type="submit" class="btn btn-edit d-flex justify-content-center align-items-center gap-2 text-white">
+                                <i class="bi bi-check2-circle fs-5"></i> Değişiklikleri Kaydet
+                            </button>
+                        </div>
+                        
+                    </form>
+
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+# .NET Build & Output
+bin/
+obj/
+out/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.nupkg
+
+# Gizli Anahtarlar ve Ortam Değişkenleri (ASLA GITHUB'A GİTMEMELİ)
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# IDE & Editörler (VS Code, Visual Studio, Rider)
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS & Windows Sistem Dosyaları
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Loglar ve Geçici Dosyalar
+*.log
+logs/

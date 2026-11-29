@@ -1,0 +1,175 @@
+@{
+    ViewData["Title"] = "Talep Alındı";
+}
+
+<style>
+    .success-wrapper {
+        background: #ffffff !important;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        padding: 4rem 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .success-wrapper::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+        border-radius: 50%;
+        z-index: 0;
+    }
+
+    .success-icon-container {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #10b981, #059669);
+        border-radius: 50%;
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, pulseGlow 2s infinite 1s;
+    }
+
+    @@keyframes popIn {
+        0% { transform: scale(0); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    @@keyframes pulseGlow {
+        0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+        70% { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .ticket-box {
+        background: #f8fafc !important;
+        border: 2px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 2rem 0;
+        position: relative;
+    }
+
+    .fade-in-up {
+        animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="container mt-5 mb-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <div class="success-wrapper">
+                <div style="position: relative; z-index: 1;">
+                    
+                    <!-- Başarı İkonu -->
+                    <div class="success-icon-container">
+                        <i class="bi bi-check-lg" style="color: #ffffff !important;"></i>
+                    </div>
+                    
+                    <!-- DİREKT İÇERİDEN SİYAH RENK BASILDI -->
+                    <h2 class="fw-bold mb-3 fade-in-up" style="color: #000000 !important; animation-delay: 0.2s;">Talebiniz Başarıyla Alındı!</h2>
+                    
+                    <p class="fs-5 mb-4 fade-in-up" style="color: #475569 !important; animation-delay: 0.3s;">
+                        Arıza kaydınız oluşturuldu. Bölgenizdeki en iyi ustalarımızdan teklifler toplanıyor.
+                    </p>
+
+                    <!-- Takip Kodu Bileti -->
+                    <div class="ticket-box fade-in-up" style="animation-delay: 0.4s;">
+                        <span class="text-uppercase fw-bold mb-2" style="color: #64748b !important; font-size: 0.8rem; letter-spacing: 1px;">Takip Kodunuz</span>
+                        
+                        <h1 id="trackingCode" style="color: #000000 !important; font-family: 'Courier New', Courier, monospace; font-size: 2.5rem; font-weight: 800; letter-spacing: 6px; margin: 0;">
+                            @ViewBag.TrackingCode
+                        </h1>
+                        
+                        <!-- Pano Kopyalama Butonu -->
+                        <button onclick="copyToClipboard()" id="copyBtn" style="background: #ffffff; border: 1px solid #e2e8f0; color: #000000; border-radius: 8px; padding: 0.4rem 1rem; font-size: 0.9rem; font-weight: 600; margin-top: 1rem; cursor: pointer;">
+                            <i class="bi bi-clipboard"></i> <span>Kodu Kopyala</span>
+                        </button>
+                    </div>
+
+                    <p class="small mb-5 fade-in-up" style="color: #64748b !important; animation-delay: 0.5s;">
+                        <i class="bi bi-info-circle-fill text-primary me-1"></i>
+                        Lütfen bu kodu kaybetmeyin. İşlem durumunu bu kod ile sorgulayabilirsiniz.
+                    </p>
+
+                    <!-- Sırada Ne Var Bilgilendirmesi -->
+                    <div class="d-flex justify-content-center gap-4 mt-4 pt-4 fade-in-up" style="border-top: 1px solid #e2e8f0; animation-delay: 0.6s;">
+                        <div class="d-flex flex-column align-items-center gap-2">
+                            <i class="bi bi-broadcast fs-3" style="color: #3b82f6 !important;"></i>
+                            <span style="color: #475569 !important; font-size: 0.85rem; font-weight: 500;">Ustalara İletildi</span>
+                        </div>
+                        <div class="d-flex flex-column align-items-center gap-2">
+                            <i class="bi bi-person-gear fs-3" style="color: #3b82f6 !important;"></i>
+                            <span style="color: #475569 !important; font-size: 0.85rem; font-weight: 500;">Usta Seçimi Bekleniyor</span>
+                        </div>
+                        <div class="d-flex flex-column align-items-center gap-2">
+                            <i class="bi bi-tools fs-3" style="color: #3b82f6 !important;"></i>
+                            <span style="color: #475569 !important; font-size: 0.85rem; font-weight: 500;">Tamir Başlayacak</span>
+                        </div>
+                    </div>
+
+                    <!-- Aksiyon Butonları -->
+                    <div class="mt-5 fade-in-up" style="animation-delay: 0.7s;">
+                        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                            <a href="/" class="btn btn-light border rounded-pill px-4 py-2 fw-semibold" style="color: #000000 !important;">
+                                Ana Sayfaya Dön
+                            </a>
+                            <a href="/RepairRequest/CheckStatus?trackingCode=@ViewBag.TrackingCode" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm" style="color: #ffffff !important;">
+                                Durumu Sorgula <i class="bi bi-arrow-right-short fs-5 align-middle"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyToClipboard() {
+        var codeText = document.getElementById("trackingCode").innerText;
+        navigator.clipboard.writeText(codeText).then(function() {
+            var btn = document.getElementById("copyBtn");
+            var icon = btn.querySelector("i");
+            var span = btn.querySelector("span");
+            
+            btn.style.background = "#10b981";
+            btn.style.color = "#ffffff";
+            icon.classList.remove("bi-clipboard");
+            icon.classList.add("bi-check2-all");
+            span.innerText = "Kopyalandı!";
+            
+            setTimeout(function() {
+                btn.style.background = "#ffffff";
+                btn.style.color = "#000000";
+                icon.classList.remove("bi-check2-all");
+                icon.classList.add("bi-clipboard");
+                span.innerText = "Kodu Kopyala";
+            }, 3000);
+        }).catch(function(err) {
+            console.error('Kopyalama işlemi başarısız: ', err);
+        });
+    }
+</script>

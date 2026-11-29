@@ -1,0 +1,212 @@
+@model Application.DTOs.SendMailDto
+@{ 
+    ViewData["Title"] = "Mail Gönder"; 
+}
+
+<!-- Sayfaya Özel Gelişmiş Stiller -->
+<style>
+    .mail-wrapper {
+        background: var(--glass-bg, rgba(255, 255, 255, 0.95));
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    /* Koyu Kurumsal Başlık */
+    .mail-header {
+        background: linear-gradient(135deg, #0f172a, #334155);
+        color: white;
+        padding: 2.5rem 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .mail-header::after {
+        content: '\F32C'; /* bi-envelope-paper ikonu unicode */
+        font-family: bootstrap-icons;
+        position: absolute;
+        right: -10px;
+        bottom: -20px;
+        font-size: 8rem;
+        color: rgba(255, 255, 255, 0.05);
+        transform: rotate(-10deg);
+        pointer-events: none;
+    }
+
+    /* Modern Alıcı (To:) Etiketi (Chip) */
+    .recipient-area {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .recipient-label {
+        color: #64748b;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .recipient-chip {
+        background: white;
+        border: 1px solid #cbd5e1;
+        padding: 0.4rem 1rem;
+        border-radius: 30px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .recipient-chip .avatar {
+        background: #e2e8f0;
+        color: #0f172a;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    /* Floating Label Özelleştirmeleri */
+    .form-floating > .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        box-shadow: none !important;
+    }
+
+    .form-floating > .form-control:focus {
+        border-color: #334155;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.1) !important;
+    }
+
+    .form-floating > label {
+        color: #64748b;
+        font-weight: 500;
+        padding-left: 1.25rem;
+    }
+
+    /* Mesaj Alanı Özel Yüksekliği */
+    .textarea-body {
+        height: 200px !important;
+        resize: none;
+    }
+
+    /* Gönder Butonu ve Kağıt Uçak Animasyonu */
+    .btn-send {
+        background: linear-gradient(135deg, #0f172a, #1e293b);
+        border: none;
+        color: white;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        border-radius: 12px;
+        padding: 1rem 2.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-send:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.25);
+        color: white;
+    }
+
+    .btn-send i {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-send:hover i {
+        transform: translateX(5px) translateY(-3px); /* Kağıt uçak fırlatma efekti */
+    }
+
+    /* Animasyon */
+    .fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="container mt-5 mb-5 fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            
+            <div class="mail-wrapper">
+                
+                <!-- Şık Başlık Alanı -->
+                <div class="mail-header d-flex align-items-center gap-4">
+                    <div class="bg-white bg-opacity-25 text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 70px; height: 70px;">
+                        <i class="bi bi-envelope-paper-fill display-5 mt-1"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-1">E-Posta Gönder</h3>
+                        <p class="text-white-50 mb-0"><strong>@ViewBag.MechanicName</strong> adlı usta ile resmi sistem üzerinden iletişime geçiyorsunuz.</p>
+                    </div>
+                </div>
+
+                <div class="p-4 p-md-5 bg-white">
+                    <form asp-action="SendMailToMechanic" method="post" class="needs-validation" novalidate>
+                        
+                        <!-- Backend'in ihtiyacı olan gizli alanlar -->
+                        <input type="hidden" asp-for="MechanicId" />
+                        <input type="hidden" asp-for="ToEmail" />
+                        
+                        <!-- 1. Modern Alıcı Etiketi (Recipient Chip) -->
+                        <div class="recipient-area">
+                            <span class="recipient-label">Alıcı:</span>
+                            <div class="recipient-chip">
+                                <div class="avatar">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <span class="fw-bold text-dark">@ViewBag.MechanicName</span>
+                                <span class="text-muted small">&lt;@Model.ToEmail&gt;</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 2. Konu Alanı -->
+                        <div class="form-floating mb-4">
+                            <input asp-for="Subject" class="form-control" placeholder="Örn: Müşteri Şikayeti Hakkında" required />
+                            <label asp-for="Subject">Konu Başlığı *</label>
+                            <span asp-validation-for="Subject" class="text-danger small mt-1 d-block ms-1"></span>
+                        </div>
+                        
+                        <!-- 3. Mesaj Gövdesi -->
+                        <div class="form-floating mb-5">
+                            <textarea asp-for="Body" class="form-control textarea-body" placeholder="Mesajınızı buraya yazın..." required></textarea>
+                            <label asp-for="Body">Mesajınız *</label>
+                            <span asp-validation-for="Body" class="text-danger small mt-1 d-block ms-1"></span>
+                        </div>
+
+                        <!-- Aksiyon Butonları -->
+                        <div class="d-flex flex-column flex-sm-row justify-content-end gap-3 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-light border rounded-3 fw-bold px-4 py-2 text-dark hover-primary transition-all text-center">
+                                Vazgeç
+                            </a>
+                            <button type="submit" class="btn btn-send d-flex justify-content-center align-items-center gap-2">
+                                İletiyi Gönder <i class="bi bi-send-fill ms-1"></i>
+                            </button>
+                        </div>
+                        
+                    </form>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>

@@ -1,0 +1,262 @@
+@model IEnumerable<Domain.Entities.AppUser>
+
+@{
+    ViewData["Title"] = "Tamirci Seçimi";
+}
+
+<!-- Sayfaya Özel Premium Stiller -->
+<style>
+    .page-header-bg {
+        background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+        border-radius: 20px;
+        padding: 2rem;
+        border: 1px solid white;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+
+    .mechanic-card {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+    }
+
+    .mechanic-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-color, #3b82f6);
+    }
+
+    /* Profil Avatarı Tasarımı */
+    .avatar-wrapper {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem auto;
+        color: #2563eb;
+        font-size: 2.5rem;
+        border: 4px solid white;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15);
+    }
+
+    .rating-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        background-color: #fffbeb;
+        color: #d97706;
+        padding: 0.4rem 1rem;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border: 1px solid #fde68a;
+    }
+
+    .btn-reviews {
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+        background: #f8fafc;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-reviews:hover, .btn-reviews[aria-expanded="true"] {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-color: #cbd5e1;
+    }
+
+    /* Yorumlar Alanı ve Özel Kaydırma Çubuğu (Scrollbar) */
+    .reviews-container {
+        background-color: #f8fafc;
+        border-radius: 16px;
+        border: none;
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 1rem;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .reviews-container::-webkit-scrollbar {
+        width: 6px;
+    }
+    .reviews-container::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+    .reviews-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+    .reviews-container::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    .review-item {
+        background: white;
+        padding: 1rem;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 0.75rem;
+    }
+    .review-item:last-child {
+        margin-bottom: 0;
+    }
+
+    /* Gradient Seçim Butonu */
+    .btn-select {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        color: white;
+        border-radius: 12px;
+        padding: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-select:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Tüm kartlar için ortak giriş animasyonu */
+    .fade-in-sync {
+        animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="container mt-5 mb-5 fade-in-sync">
+    
+    <!-- Gelişmiş Başlık ve Bilgi Alanı -->
+    <div class="page-header-bg mb-5 text-center text-md-start d-flex flex-column flex-md-row align-items-center justify-content-between gap-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-2">
+                <i class="bi bi-geo-alt-fill text-danger me-2"></i> @ViewBag.City Bölgesindeki Ustalar
+            </h3>
+            <p class="text-muted mb-0">Arızanız için en uygun ustayı seçin. Açık adresiniz <strong class="text-dark">sadece</strong> seçeceğiniz ustaya iletilecektir.</p>
+        </div>
+        <div>
+            <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm fs-6">
+                Talep No: <strong class="font-monospace text-primary">#@ViewBag.TrackingCode</strong>
+            </span>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <!-- Modern Boş Durum (Usta Bulunamadı) -->
+        <div class="text-center p-5 bg-white rounded-4 border shadow-sm">
+            <div class="display-1 text-warning mb-3 opacity-75">
+                <i class="bi bi-cone-striped"></i>
+            </div>
+            <h4 class="fw-bold text-dark">Bölgenizde Müsait Usta Bulunamadı</h4>
+            <p class="text-muted mb-4 max-w-md mx-auto">Talebiniz başarıyla havuza alındı. Bölgenizdeki tamircilerimiz sisteme giriş yaptıklarında sizinle iletişime geçecektir.</p>
+            <a href="/RepairRequest/Success?trackingCode=@ViewBag.TrackingCode" class="btn btn-primary rounded-pill px-5 py-2 fw-bold shadow-sm">
+                Devam Et <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- Usta Kartları Grid Alanı (Animasyonlu) -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var mechanic in Model)
+            {
+                <div class="col">
+                    <div class="mechanic-card h-100 d-flex flex-column p-4">
+                        
+                        <!-- Profil Üst Kısım -->
+                        <div class="text-center mb-3">
+                            <div class="avatar-wrapper">
+                                <!-- İsmin baş harfini ikon niyetine kullanıyoruz -->
+                                <span class="fw-bold text-primary" style="font-size: 2rem;">
+                                    @(mechanic.FirstName.Substring(0,1))@(mechanic.LastName.Substring(0,1))
+                                </span>
+                            </div>
+                            
+                            <!-- 🚀 YER DEĞİŞTİREN KISIM -->
+                            <h5 class="fw-bold text-dark mb-1">@mechanic.CompanyName</h5>
+                            <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 mb-3">
+                                <i class="bi bi-person-badge me-1"></i> @mechanic.FirstName @mechanic.LastName
+                            </span>
+                            
+                            <div>
+                                <div class="rating-badge shadow-sm">
+                                    <i class="bi bi-star-fill"></i> @mechanic.AverageRating.ToString("0.0")
+                                </div>
+                                <div class="text-muted mt-2" style="font-size: 0.85rem;">
+                                    <strong>@mechanic.TotalReviews</strong> Değerlendirme
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Yorumlar Butonu -->
+                        <button class="btn btn-reviews w-100 mb-3 d-flex justify-content-between align-items-center" 
+                                type="button" data-bs-toggle="collapse" data-bs-target="#reviews-@mechanic.Id" aria-expanded="false">
+                            <span><i class="bi bi-chat-text-fill text-primary me-2"></i> Yorumları İncele</span>
+                            <span class="badge bg-primary text-white rounded-pill">@(mechanic.Reviews?.Count ?? 0)</span>
+                        </button>
+
+                        <!-- Yorumlar İçeriği -->
+                        <div class="collapse mb-4" id="reviews-@mechanic.Id">
+                            <div class="reviews-container">
+                                @if (mechanic.Reviews != null && mechanic.Reviews.Any())
+                                {
+                                    foreach (var review in mechanic.Reviews.OrderByDescending(r => r.CreatedAt))
+                                    {
+                                        <div class="review-item">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="text-warning small">
+                                                    @for (int i = 0; i < review.Rating; i++) { <i class="bi bi-star-fill"></i> }
+                                                    @for (int i = review.Rating; i < 5; i++) { <i class="bi bi-star text-muted opacity-50"></i> }
+                                                </span>
+                                                <small class="text-muted fw-medium" style="font-size: 0.75rem;">@review.CreatedAt.ToString("dd MMM yyyy")</small>
+                                            </div>
+                                            
+                                            @if (!string.IsNullOrWhiteSpace(review.Comment))
+                                            {
+                                                <p class="mb-0 text-dark" style="font-size: 0.85rem; line-height: 1.4;">
+                                                    "@review.Comment"
+                                                </p>
+                                            }
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="text-center text-muted py-4">
+                                        <i class="bi bi-chat-square-dotted display-6 opacity-25 mb-2 d-block"></i>
+                                        <span style="font-size: 0.9rem;">Henüz değerlendirme yapılmamış.</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Seçim Aksiyonu -->
+                        <form asp-action="SelectMechanic" method="post" class="mt-auto pt-2">
+                            <input type="hidden" name="trackingCode" value="@ViewBag.TrackingCode" />
+                            <input type="hidden" name="mechanicId" value="@mechanic.Id" />
+                            <button type="submit" class="btn btn-select w-100 d-flex justify-content-center align-items-center gap-2">
+                                <i class="bi bi-check2-circle fs-5"></i> Bu Ustayı Seç
+                            </button>
+                        </form>
+                        
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
