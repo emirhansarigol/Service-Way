@@ -12,3 +12,5 @@ GEMINI_API_KEY=your_gemini_api_key_here
 
 # ArtVoice Mikroservis Entegrasyonu
 ARTVOICE_INTERNAL_API_KEY=change_me_internal_secret_key
+
+SMTP_PASSWORD=your_smtp_app_password

@@ -42,6 +42,7 @@ services:
       - ArtVoice__BaseUrl=http://host.docker.internal:8000
       - ArtVoice__PublicUrl=http://localhost:8000
       - ArtVoice__InternalApiKey=RepairSystem_ArtVoice_Gizli_Anahtar_2026
+      - Smtp__Password=${SMTP_PASSWORD}
     ports:
       - "5138:8080"
     depends_on:
