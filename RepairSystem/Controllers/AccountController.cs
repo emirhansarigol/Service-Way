@@ -8,7 +8,7 @@ namespace RepairSystem.Controllers;
 public class AccountController : Controller
 {
     private readonly SignInManager<AppUser> _signInManager;
-    private readonly UserManager<AppUser> _userManager; // 🚀 YENİ EKLENDİ
+    private readonly UserManager<AppUser> _userManager; // YENİ EKLENDİ
 
     // Constructor'a UserManager'ı da ekledik
     public AccountController(SignInManager<AppUser> signInManager, UserManager<AppUser> userManager)

@@ -25,6 +25,19 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
     networks:
       - repair-network
+  seq:
+    image: datalust/seq:latest
+    container_name: repair-seq
+    environment:
+      - ACCEPT_EULA=Y
+      - SEQ_FIRSTRUN_NOAUTHENTICATION=true
+    ports:
+      - "8081:80"     # Tarayıcıdan Seq arayüzüne gireceğimiz port
+      - "5341:5341"   # Uygulamaların log göndereceği (ingestion) port
+    volumes:
+      - seq_data:/data
+    networks:
+      - repair-network
 
   webapp:
     build:
@@ -43,11 +56,13 @@ services:
       - ArtVoice__PublicUrl=http://localhost:8000
       - ArtVoice__InternalApiKey=RepairSystem_ArtVoice_Gizli_Anahtar_2026
       - Smtp__Password=${SMTP_PASSWORD}
+      - Serilog__WriteTo__1__Args__serverUrl=http://seq:5341
     ports:
       - "5138:8080"
     depends_on:
       - sqldb
       - rabbitmq
+      - seq
     restart: on-failure
     networks:
       - repair-network
@@ -55,6 +70,7 @@ services:
 volumes:
   sql_data:
   rabbitmq_data:
+  seq_data:
 
 networks:
   repair-network:
