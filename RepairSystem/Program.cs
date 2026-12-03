@@ -1,3 +1,4 @@
+using RepairSystem.Middlewares;
 using Infrastructure.Data;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -142,13 +143,33 @@ try
 
     app.UseHttpsRedirection();
     
-    //HTTP İsteklerini Tek Satırda Akıllı Loglama
-    app.UseSerilogRequestLogging();
+    // 1. Tüm HTTP isteklerinin özetini ve süresini loglar
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+        {
+            diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+            diagnosticContext.Set("UserAgent", httpContext.Request.Headers.UserAgent.ToString());
+            diagnosticContext.Set("UserName", httpContext.User.Identity?.IsAuthenticated == true
+                ? httpContext.User.Identity.Name
+                : "Anonymous");
+        };
+    });
 
+    // 2. Hangi URL'nin hangi Controller'a gideceğini çözer
     app.UseRouting();
 
-    app.UseAuthentication(); 
+    // 3. Çerezi (Cookie) okuyup "bu kullanıcı kim?" sorusunu cevaplar
+    app.UseAuthentication();
+
+    // 4. "Bu kullanıcının buraya yetkisi var mı?" kontrolünü yapar
     app.UseAuthorization();
+
+    // 5. Kimliği çözülmüş kullanıcıyı LogContext'e yazar (BU YÜZDEN Authentication'dan SONRA olmak zorunda!)
+    app.UseMiddleware<LogContextMiddleware>();
+
+    // 6. Bundan sonraki tüm Controller/Servis hatalarını tek yerden yakalar
+    app.UseMiddleware<GlobalExceptionMiddleware>();
 
     app.MapStaticAssets();
 

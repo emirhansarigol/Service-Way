@@ -20,7 +20,7 @@ public class RepairRequestController : Controller
 private readonly IArtVoiceService _artVoiceService;
 private readonly IConfiguration _configuration;
 
-// Constructor'ı güncelle:
+
     public RepairRequestController(
         IUnitOfWork unitOfWork,
         UserManager<AppUser> userManager,
@@ -40,9 +40,9 @@ private readonly IConfiguration _configuration;
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        // 🚀 DİNAMİK DROPDOWN: Şehirler ve Kategoriler SQL'den geliyor
-        ViewBag.Categories = await _context.Categories.ToListAsync();
-        ViewBag.Cities = await _context.Cities.OrderBy(c => c.Name).ToListAsync();
+        // DİNAMİK DROPDOWN: Şehirler ve Kategoriler SQL'den geliyor
+        ViewBag.Categories = await _context.Categories.AsNoTracking().ToListAsync();
+        ViewBag.Cities = await _context.Cities.OrderBy(c => c.Name).AsNoTracking().ToListAsync();
         
         return View();
     }
@@ -80,7 +80,7 @@ private readonly IConfiguration _configuration;
         var request = await _unitOfWork.RepairRequests.GetByTrackingCodeAsync(trackingCode);
         if (request == null) return NotFound();
 
-        // 🚀 MÜTHİŞ FİLTRE GÜNCELLENDİ: Metin karşılaştırması yerine "CityId" int eşleşmesi yapıyoruz!
+        // MÜTHİŞ FİLTRE GÜNCELLENDİ: Metin karşılaştırması yerine "CityId" int eşleşmesi yapıyoruz!
         var mechanics = await _userManager.Users
         .Include(u => u.Specialties)
         .Include(u => u.Reviews.Where(r => r.Status == ReviewStatus.Approved))
@@ -91,7 +91,7 @@ private readonly IConfiguration _configuration;
         ViewBag.TrackingCode = trackingCode;
         
         // Şehrin adını DB'den bulup ViewBag'e atalım
-        var cityInfo = await _context.Cities.FirstOrDefaultAsync(c => c.Id == request.CityId);
+        var cityInfo = await _context.Cities.AsNoTracking().FirstOrDefaultAsync(c => c.Id == request.CityId);
         ViewBag.City = cityInfo?.Name ?? "";
         
         return View(mechanics); 

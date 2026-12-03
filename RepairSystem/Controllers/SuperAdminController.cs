@@ -26,13 +26,15 @@ public class SuperAdminController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
+
         var mechanics = await _userManager.GetUsersInRoleAsync("Mechanic");
         
         var mechanicIds = mechanics.Select(m => m.Id).ToList();
         var fullMechanics = await _context.Users
             .Include(u => u.Specialties)
-            .Include(u => u.ServiceCity) // 🚀 YENİ: Şehir adını listede göstermek için dahil ettik
+            .Include(u => u.ServiceCity) // YENİ: Şehir adını listede göstermek için dahil ettik
             .Where(u => mechanicIds.Contains(u.Id))
+            .AsNoTracking()
             .ToListAsync();
             
         ViewBag.PendingReviewCount = await _context.Reviews.CountAsync(r => r.Status == ReviewStatus.Pending);
@@ -43,7 +45,7 @@ public class SuperAdminController : Controller
     [HttpGet]
     public async Task<IActionResult> AddMechanic()
     {
-        ViewBag.Categories = await _context.Categories.ToListAsync();
+        ViewBag.Categories = await _context.Categories.AsNoTracking().ToListAsync();
         ViewBag.Cities = await _context.Cities.OrderBy(c => c.Name).ToListAsync(); // 🚀 YENİ: Şehirleri veritabanından çekiyoruz
         return View();
     }
@@ -112,7 +114,7 @@ public class SuperAdminController : Controller
     [HttpGet]
     public async Task<IActionResult> Categories()
     {
-        var categories = await _context.Categories.ToListAsync();
+        var categories = await _context.Categories.AsNoTracking().ToListAsync();
         return View(categories);
     }
 
@@ -132,7 +134,7 @@ public class SuperAdminController : Controller
     [HttpGet]
     public async Task<IActionResult> EditCategory(int id)
     {
-        var category = await _context.Categories.FindAsync(id);
+        var category = await _context.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
         if (category == null) return NotFound();
         
         return View(category); 
@@ -162,15 +164,17 @@ public class SuperAdminController : Controller
     [HttpPost]
     public async Task<IActionResult> DeleteCategory(int id)
     {
-        // Kategoriyi silmeden önce bağlı kayıtları kontrol ediyoruz (SQL patlamaması için)
-        var category = await _context.Categories
-            .Include(c => c.RepairRequests)
-            .Include(c => c.Mechanics) // Ustalarla olan çoka-çok ilişki
-            .FirstOrDefaultAsync(c => c.Id == id);
+        // 1. Önce sadece kategorinin kendisini getir (hiçbir Include yok, sadece 1 satır)
+        var category = await _context.Categories.FindAsync(id);
 
         if (category != null)
         {
-            if (category.RepairRequests.Any() || category.Mechanics.Any())
+            // 2. Talepleri ve ustaları RAM'e ÇEKMEDEN, doğrudan SQL'de EXISTS ile sor
+            var hasDependencies = await _context.Categories
+                .Where(c => c.Id == id)
+                .AnyAsync(c => c.RepairRequests.Any() || c.Mechanics.Any());
+
+            if (hasDependencies)
             {
                 TempData["ErrorMessage"] = $"'{category.Name}' kategorisine bağlı ustalar veya arıza talepleri bulunduğu için silinemez!";
                 return RedirectToAction("Categories");
@@ -180,14 +184,15 @@ public class SuperAdminController : Controller
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Kategori başarıyla silindi!";
         }
+
         return RedirectToAction("Categories");
     }
-
     [HttpGet]
     public async Task<IActionResult> MechanicReviews(string id)
     {
         var mechanic = await _context.Users
             .Include(u => u.Reviews)
+            .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == id);
             
         if (mechanic == null) return NotFound();
@@ -231,6 +236,7 @@ public class SuperAdminController : Controller
     {
         var mechanic = await _context.Users
             .Include(u => u.Specialties)
+            .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == id);
 
         if (mechanic == null) return NotFound();
